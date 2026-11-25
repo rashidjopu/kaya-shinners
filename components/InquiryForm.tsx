@@ -60,7 +60,7 @@ export default function InquiryForm() {
 
   const onWhatsAppSubmit = () => {
     const msg = buildWhatsAppMessage(formValues);
-    window.open(`https://wa.me/254768811535?text=${msg}`, "_blank");
+    window.open(`https://wa.me/254184744107?text=${msg}`, "_blank");
   };
 
   if (submitted) {
@@ -163,7 +163,7 @@ export default function InquiryForm() {
                 type="tel"
                 {...register("phone", { required: "Phone is required" })}
                 className="w-full bg-transparent border border-white/20 px-4 py-3 text-white placeholder-white/25 focus:outline-none focus:border-white transition-colors"
-                placeholder="+254 768 811 535"
+                placeholder="+254 184 744 107"
               />
               {errors.phone && (
                 <p className="text-red-400 text-xs mt-1">{errors.phone.message}</p>

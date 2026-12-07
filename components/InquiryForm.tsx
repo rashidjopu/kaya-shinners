@@ -45,18 +45,22 @@ export default function InquiryForm() {
     return encodeURIComponent(lines);
   };
 
-  const onEmailSubmit = async (data: FormData) => {
-    try {
-      await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      setSubmitted(true);
-    } catch {
-      alert("Something went wrong. Please try WhatsApp instead.");
-    }
-  };
+  const onEmailSubmit = (data: FormData) => {
+  const subject = "New Inquiry - Kaya Shiners";
+
+  // Reuse your existing inquiry message
+  const message = decodeURIComponent(
+    buildWhatsAppMessage(data)
+  );
+
+  const gmailUrl =
+    "https://mail.google.com/mail/?view=cm&fs=1" +
+    "&to=" + encodeURIComponent("Kayashiners@gmail.com") +
+    "&su=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(message);
+
+  window.open(gmailUrl, "_blank");
+};
 
   const onWhatsAppSubmit = () => {
     const msg = buildWhatsAppMessage(formValues);

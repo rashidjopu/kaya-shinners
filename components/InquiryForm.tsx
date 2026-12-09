@@ -53,13 +53,12 @@ export default function InquiryForm() {
     buildWhatsAppMessage(data)
   );
 
-  const gmailUrl =
-    "https://mail.google.com/mail/?view=cm&fs=1" +
-    "&to=" + encodeURIComponent("Kayashiners@gmail.com") +
-    "&su=" + encodeURIComponent(subject) +
+  const mailtoUrl =
+    "mailto:Kayashiners@gmail.com" +
+    "?subject=" + encodeURIComponent(subject) +
     "&body=" + encodeURIComponent(message);
 
-  window.open(gmailUrl, "_blank");
+  window.location.href = mailtoUrl;
 };
 
   const onWhatsAppSubmit = () => {

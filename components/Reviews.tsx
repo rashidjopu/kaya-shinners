@@ -8,12 +8,11 @@ import { supabase } from "@/lib/supabase";
 
 interface Review {
   id: number;
-  name: string;
-  location: string;
-  trip: string;
-  rating: number;
-  text: string;
   created_at: string;
+  name: string;
+  rating: number;
+  review: string;
+  is_approved: boolean;
 }
 
 function StarRating({
@@ -59,6 +58,7 @@ export default function Reviews() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
   const [trip, setTrip] = useState("");
@@ -84,30 +84,38 @@ export default function Reviews() {
     if (!name || !text || rating === 0) return;
 
     setSubmitting(true);
+    setSubmissionError("");
 
-    const tripName = trip
-      ? destinations.find((d) => d.id === trip)?.name || trip
-      : "General";
+    try {
+      const { error } = await supabase.from("reviews").insert({
+        name,
+        rating,
+        review: text,
+        is_approved: true,
+      });
 
-    const { error } = await supabase.from("reviews").insert({
-      name,
-      location,
-      trip: tripName,
-      rating,
-      text,
-    });
+      if (error) {
+        setSubmissionError(error.message);
+        return;
+      }
 
-    if (!error) {
+      await fetchReviews();
       setSubmitted(true);
       setName("");
       setLocation("");
       setTrip("");
       setRating(0);
       setText("");
-      fetchReviews();
       setTimeout(() => setSubmitted(false), 3000);
+    } catch (error) {
+      setSubmissionError(
+        error instanceof Error
+          ? error.message
+          : "Unable to submit your review. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
   };
 
   const formatDate = (dateStr: string) => {
@@ -162,6 +170,11 @@ export default function Reviews() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
+                {submissionError && (
+                  <p role="alert" className="text-red-400 text-sm">
+                    {submissionError}
+                  </p>
+                )}
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div>
                     <label className="block text-white/60 text-sm mb-1.5">
@@ -280,22 +293,12 @@ export default function Reviews() {
                       </span>
                     </div>
                     <p className="text-white/70 text-sm leading-relaxed mb-4">
-                      &ldquo;{review.text}&rdquo;
+                      &ldquo;{review.review}&rdquo;
                     </p>
                     <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-white text-sm font-semibold">
-                          {review.name}
-                        </p>
-                        {review.location && (
-                          <p className="text-white/30 text-xs">
-                            {review.location}
-                          </p>
-                        )}
-                      </div>
-                      <span className="text-accent text-xs tracking-wider uppercase">
-                        {review.trip}
-                      </span>
+                      <p className="text-white text-sm font-semibold">
+                        {review.name}
+                      </p>
                     </div>
                   </div>
                 ))}
